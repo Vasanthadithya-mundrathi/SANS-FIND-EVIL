@@ -1,0 +1,25 @@
+{
+  "mcp": {
+    "allowed": ["proofsift"]
+  },
+  "mcpServers": {
+    "proofsift": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--with",
+        "mcp",
+        "python",
+        "-m",
+        "proofsift.cli",
+        "mcp",
+        "--case",
+        "fixtures/mini_intrusion"
+      ],
+      "cwd": ".",
+      "timeout": 30000,
+      "trust": false,
+      "description": "ProofSIFT evidence-gated DFIR MCP server for the Find Evil submission."
+    }
+  }
+}

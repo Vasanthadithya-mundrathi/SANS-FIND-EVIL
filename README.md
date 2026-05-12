@@ -78,6 +78,20 @@ uv run pip install -e '.[mcp]'
 proofsift mcp --case fixtures/mini_intrusion
 ```
 
+For zero-install agent clients, use:
+
+```bash
+uv run --with mcp python -m proofsift.cli mcp --case fixtures/mini_intrusion
+```
+
+Project-local MCP configs are included for Kilo Code, Gemini CLI, and Qwen Code:
+
+- `.kilo/kilo.jsonc`
+- `.gemini/settings.json`
+- `.qwen/settings.json`
+
+See `docs/agent-cli-validation.md` for the exact prompts and validation flow.
+
 ## Limitations
 
 ProofSIFT is a triage and validation accelerator. It is not court-validated forensic software. Memory evidence is treated as optional corroboration, not authoritative truth.

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://app.kilo.ai/config.json",
+  "model": "kilo-auto/free",
+  "small_model": "kilo-auto/free",
+  "mcp": {
+    "proofsift": {
+      "type": "local",
+      "command": [
+        "uv",
+        "run",
+        "--with",
+        "mcp",
+        "python",
+        "-m",
+        "proofsift.cli",
+        "mcp",
+        "--case",
+        "fixtures/mini_intrusion"
+      ],
+      "enabled": true,
+      "timeout": 20000
+    }
+  },
+  "permission": {
+    "proofsift_*": "allow"
+  },
+  "instructions": [
+    "docs/kilo-proof-task.md"
+  ]
+}
