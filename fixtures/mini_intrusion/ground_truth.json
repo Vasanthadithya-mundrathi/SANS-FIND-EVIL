@@ -1,0 +1,34 @@
+{
+  "case_id": "mini_intrusion",
+  "host": "WIN10-LAB",
+  "expected_findings": [
+    {
+      "id": "gt-execution",
+      "claim_type": "execution",
+      "subject": "C:\\Users\\Public\\svchost.exe",
+      "expected_state": "Confirmed",
+      "supporting_artifacts": ["evtx_process.jsonl", "prefetch.csv", "mft_timeline.csv", "volatility_processes.csv"]
+    },
+    {
+      "id": "gt-persistence",
+      "claim_type": "persistence",
+      "subject": "C:\\Users\\Public\\svchost.exe",
+      "expected_state": "Confirmed",
+      "supporting_artifacts": ["registry.json", "evtx_process.jsonl"]
+    },
+    {
+      "id": "gt-yara",
+      "claim_type": "malware_yara",
+      "subject": "C:\\Users\\Public\\svchost.exe",
+      "expected_state": "Confirmed",
+      "supporting_artifacts": ["yara_hits.json", "prefetch.csv", "evtx_process.jsonl"]
+    },
+    {
+      "id": "gt-rejected-runk-key",
+      "claim_type": "persistence",
+      "subject": "HKCU Run key",
+      "expected_state": "Rejected",
+      "reason": "The fixture contains service persistence, not the asserted HKCU Run key."
+    }
+  ]
+}

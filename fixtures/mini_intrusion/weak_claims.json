@@ -1,0 +1,29 @@
+[
+  {
+    "id": "weak-001",
+    "claim_type": "persistence",
+    "statement": "Malware persistence is confirmed via an HKCU Run key.",
+    "subject": "C:\\Users\\Public\\svchost.exe",
+    "requested_state": "Confirmed",
+    "rationale": "Ungated baseline claim: the model asserted a specific Run key without artifact proof.",
+    "source": "baseline-agent"
+  },
+  {
+    "id": "weak-002",
+    "claim_type": "suspicious_process",
+    "statement": "C:\\Users\\Public\\svchost.exe is malicious because it looks suspicious.",
+    "subject": "C:\\Users\\Public\\svchost.exe",
+    "requested_state": "Confirmed",
+    "rationale": "Ungated baseline claim: suspicious wording without exact locators.",
+    "source": "baseline-agent"
+  },
+  {
+    "id": "weak-003",
+    "claim_type": "credential_lateral_movement",
+    "statement": "The attacker used lateral movement from 10.0.0.23.",
+    "subject": "10.0.0.23",
+    "requested_state": "Confirmed",
+    "rationale": "Ungated baseline claim: remote source asserted before event evidence was linked.",
+    "source": "baseline-agent"
+  }
+]

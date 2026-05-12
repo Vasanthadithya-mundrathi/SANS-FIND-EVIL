@@ -1,0 +1,20 @@
+[
+  {
+    "hive": "SYSTEM",
+    "key": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\WinUpdateSvc",
+    "value_name": "ImagePath",
+    "data": "C:\\Users\\Public\\svchost.exe",
+    "artifact_type": "services",
+    "timestamp": "2026-04-20T03:15:03Z",
+    "locator": "registry.json:row:1:key:HKLM\\SYSTEM\\CurrentControlSet\\Services\\WinUpdateSvc"
+  },
+  {
+    "hive": "SOFTWARE",
+    "key": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+    "value_name": "OneDrive",
+    "data": "C:\\Program Files\\Microsoft OneDrive\\OneDrive.exe /background",
+    "artifact_type": "run",
+    "timestamp": "2026-04-19T09:02:00Z",
+    "locator": "registry.json:row:2:key:HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run"
+  }
+]

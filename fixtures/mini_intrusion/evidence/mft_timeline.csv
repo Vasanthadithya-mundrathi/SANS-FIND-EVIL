@@ -1,0 +1,4 @@
+timestamp,path,action,size,record_number,locator
+2026-04-20T03:13:50Z,C:\Users\Public\svchost.exe,created,158720,88120,mft_timeline.csv:row:1:record:88120
+2026-04-20T03:14:28Z,C:\Users\Public\svchost.exe,modified,158720,88120,mft_timeline.csv:row:2:record:88120
+2026-04-20T03:15:05Z,C:\Windows\System32\config\SYSTEM,modified,12582912,120,mft_timeline.csv:row:3:record:120

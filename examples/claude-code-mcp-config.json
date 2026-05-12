@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "proofsift": {
+      "command": "proofsift",
+      "args": ["mcp", "--case", "fixtures/mini_intrusion"]
+    }
+  }
+}

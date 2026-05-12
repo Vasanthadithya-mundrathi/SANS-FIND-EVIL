@@ -1,0 +1,3 @@
+pid,ppid,name,path,cmdline,start_time,locator
+4240,3884,svchost.exe,C:\Users\Public\svchost.exe,C:\Users\Public\svchost.exe --install,2026-04-20T03:14:25Z,volatility_processes.csv:row:1:pid:4240
+3884,720,powershell.exe,C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe,powershell.exe -nop -w hidden,2026-04-20T03:14:18Z,volatility_processes.csv:row:2:pid:3884

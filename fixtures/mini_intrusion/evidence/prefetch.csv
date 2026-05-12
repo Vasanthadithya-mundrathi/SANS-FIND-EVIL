@@ -1,0 +1,3 @@
+executable,path,last_run,run_count,hash,locator
+SVCHOST.EXE,C:\Users\Public\svchost.exe,2026-04-20T03:14:27Z,2,PF-84F2,prefetch.csv:row:1:SVCHOST.EXE
+POWERSHELL.EXE,C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe,2026-04-20T03:14:20Z,8,PF-1337,prefetch.csv:row:2:POWERSHELL.EXE

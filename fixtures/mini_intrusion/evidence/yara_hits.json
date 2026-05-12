@@ -1,0 +1,10 @@
+[
+  {
+    "rule": "SUSP_PublicPath_ServiceInstall",
+    "file_path": "C:\\Users\\Public\\svchost.exe",
+    "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "matched_strings": ["$svc = \"--install\"", "$pub = \"Users\\\\Public\""],
+    "scanner": "fixture-yara-json",
+    "locator": "yara_hits.json:row:1:rule:SUSP_PublicPath_ServiceInstall"
+  }
+]
