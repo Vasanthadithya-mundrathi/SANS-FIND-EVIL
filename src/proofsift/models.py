@@ -32,6 +32,7 @@ class EvidenceKind(str, Enum):
     MFT = "mft"
     REGISTRY = "registry"
     VOLATILITY_PROCESS = "volatility_process"
+    VOLATILITY_NETWORK = "volatility_network"
     YARA = "yara"
     HASH = "hash"
     UNKNOWN = "unknown"

@@ -101,6 +101,8 @@ class Verifier:
             )
 
         final_state = FindingState.LIKELY if claim.evidence_refs else FindingState.INFERENCE
+        if claim.claim_type == ClaimType.MALWARE_YARA and "missing YARA match" in proof_missing:
+            final_state = FindingState.REJECTED
         if claim.requested_state == FindingState.CONFIRMED:
             reasons.append("requested Confirmed, but deterministic proof rule was not met; downgraded")
         return VerifierDecision(
@@ -151,7 +153,14 @@ class Verifier:
 
         if claim.claim_type == ClaimType.SUSPICIOUS_PROCESS:
             has_process = bool(kinds & {EvidenceKind.EVTX_PROCESS, EvidenceKind.VOLATILITY_PROCESS})
-            corroborators = kinds & {EvidenceKind.YARA, EvidenceKind.PREFETCH, EvidenceKind.MFT, EvidenceKind.REGISTRY, EvidenceKind.EVTX_SERVICE}
+            corroborators = kinds & {
+                EvidenceKind.YARA,
+                EvidenceKind.PREFETCH,
+                EvidenceKind.MFT,
+                EvidenceKind.REGISTRY,
+                EvidenceKind.EVTX_SERVICE,
+                EvidenceKind.VOLATILITY_NETWORK,
+            }
             if has_process and corroborators:
                 return True, ["process evidence is corroborated by another artifact class"], []
             return False, [], ["missing process evidence or independent corroborator"]

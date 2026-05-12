@@ -28,17 +28,45 @@ def _slug(value: str) -> str:
 
 def infer_artifact_kind(path: Path) -> str:
     name = path.name.lower()
-    if "evtx" in name or name.endswith(".evtx") or "event" in name:
+    suffix = path.suffix.lower()
+    raw_suffixes = {
+        ".7z",
+        ".zip",
+        ".e01",
+        ".ex01",
+        ".ad1",
+        ".img",
+        ".raw",
+        ".mem",
+        ".vmem",
+        ".dmp",
+        ".dump",
+        ".aff4",
+        ".vhd",
+        ".vhdx",
+        ".evtx",
+        ".pf",
+    }
+    raw_hive_names = {"system", "software", "sam", "security", "ntuser.dat", "usrclass.dat"}
+    if suffix in raw_suffixes or name in raw_hive_names:
+        return "unknown"
+
+    is_csv = suffix == ".csv"
+    is_json = suffix in {".json", ".jsonl", ".ndjson"}
+    if not (is_csv or is_json):
+        return "unknown"
+
+    if is_json and ("evtx" in name or "event" in name):
         return "evtx"
-    if "prefetch" in name or name.endswith(".pf"):
+    if is_csv and "prefetch" in name:
         return "prefetch"
-    if "mft" in name or "bodyfile" in name:
+    if is_csv and ("mft" in name or "bodyfile" in name):
         return "mft"
-    if "registry" in name or name in {"system", "software", "ntuser.dat", "usrclass.dat"}:
+    if is_json and "registry" in name:
         return "registry"
-    if "volatility" in name or "process" in name or "memory" in name:
+    if is_csv and any(token in name for token in {"volatility", "process", "pslist", "pstree", "cmdline"}):
         return "volatility"
-    if "yara" in name:
+    if is_json and "yara" in name:
         return "yara"
     return "unknown"
 

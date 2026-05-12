@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -36,6 +37,15 @@ ADAPTERS = {
     "yara_scan": yara_scan,
 }
 
+ARTIFACT_TOOL_BY_KIND = {
+    "evtx": "parse_evtx",
+    "prefetch": "parse_prefetch",
+    "mft": "extract_mft_timeline",
+    "registry": "parse_registry",
+    "volatility": "volatility_processes",
+    "yara": "yara_scan",
+}
+
 
 class Planner:
     def __init__(self, verifier: Verifier | None = None):
@@ -63,7 +73,12 @@ class Planner:
         )
 
         evidence_refs: list[EvidenceRef] = []
-        chosen = [tool for tool in follow_up_tools if tool in ADAPTERS]
+        available_tools = {
+            ARTIFACT_TOOL_BY_KIND[artifact.kind]
+            for artifact in case.artifacts.values()
+            if artifact.kind in ARTIFACT_TOOL_BY_KIND
+        }
+        chosen = sorted({tool for tool in follow_up_tools if tool in ADAPTERS} | available_tools)
         if judge:
             # The judge demo should expose the full proof surface in one short run.
             chosen = ["parse_registry", "parse_evtx", "parse_prefetch", "extract_mft_timeline", "volatility_processes", "yara_scan"]
@@ -140,6 +155,7 @@ def build_claims_from_evidence(refs: list[EvidenceRef]) -> list[Claim]:
     service_refs = [ref for ref in related if ref.kind == EvidenceKind.EVTX_SERVICE]
     execution_refs = [ref for ref in related if ref.kind in {EvidenceKind.EVTX_PROCESS, EvidenceKind.PREFETCH, EvidenceKind.MFT, EvidenceKind.VOLATILITY_PROCESS}]
     process_refs = [ref for ref in related if ref.kind in {EvidenceKind.EVTX_PROCESS, EvidenceKind.VOLATILITY_PROCESS}]
+    network_refs = [ref for ref in related if ref.kind == EvidenceKind.VOLATILITY_NETWORK]
     yara_refs = [ref for ref in related if ref.kind == EvidenceKind.YARA]
     logon_refs = [ref for ref in refs if ref.kind == EvidenceKind.EVTX_LOGON]
 
@@ -170,7 +186,7 @@ def build_claims_from_evidence(refs: list[EvidenceRef]) -> list[Claim]:
             statement=f"{target} is a suspicious process candidate.",
             subject=target,
             requested_state=FindingState.CONFIRMED,
-            evidence_refs=process_refs + yara_refs + [ref for ref in related if ref.kind in {EvidenceKind.PREFETCH, EvidenceKind.MFT}],
+            evidence_refs=process_refs + network_refs + yara_refs + [ref for ref in related if ref.kind in {EvidenceKind.PREFETCH, EvidenceKind.MFT}],
             rationale="Process suspicion requires process evidence plus independent corroboration.",
             source="proofsift-planner",
         ),
@@ -205,15 +221,46 @@ def _choose_primary_subject(refs: list[EvidenceRef]) -> str:
     candidates = [
         "C:\\Users\\Public\\svchost.exe",
         "C:/Users/Public/svchost.exe",
-        "svchost.exe",
     ]
     for candidate in candidates:
         if any(_row_contains(ref, candidate) for ref in refs):
             return candidate
-    return refs[0].row.get("path") if refs else "unknown"
+    scored: dict[str, int] = {}
+    for ref in refs:
+        subject = _subject_from_row(ref.row)
+        if not subject:
+            continue
+        subject_lower = subject.lower()
+        score = 1
+        if ref.kind == EvidenceKind.VOLATILITY_PROCESS:
+            score += 2
+        if ref.kind == EvidenceKind.VOLATILITY_NETWORK:
+            score += 5
+        if subject_lower.endswith(".ex"):
+            score += 4
+        if subject_lower in {"powershell.exe", "rundll32.exe", "reg.exe", "wmic.exe", "cmd.exe", "rubyw.exe"}:
+            score += 3
+        if any(token in subject_lower for token in ["users/public", "appdata/local/temp", "\\temp\\", "/temp/"]):
+            score += 3
+        scored[subject] = max(score, scored.get(subject, 0))
+    if scored:
+        return sorted(scored.items(), key=lambda item: (-item[1], item[0]))[0][0]
+    return "unknown"
+
+
+def _subject_from_row(row: dict[str, object]) -> str:
+    for key in ("path", "image", "name", "process", "owner", "imagefilename"):
+        value = row.get(key)
+        if isinstance(value, str) and value and value != "-":
+            return value
+    return ""
 
 
 def _row_contains(ref: EvidenceRef, value: str) -> bool:
-    normalized = value.replace("\\", "/").lower()
-    raw = json.dumps(to_jsonable(ref.row), sort_keys=True).replace("\\", "/").lower()
-    return normalized in raw or Path(normalized).name in raw
+    normalized = _normalize_search_text(value)
+    raw = _normalize_search_text(json.dumps(to_jsonable(ref.row), sort_keys=True))
+    return normalized in raw
+
+
+def _normalize_search_text(value: str) -> str:
+    return re.sub(r"/+", "/", value.replace("\\", "/").lower())

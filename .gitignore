@@ -13,6 +13,8 @@ analysis/
 reports/
 exports/
 logs/
+cases/
+data/
 fixtures/**/analysis/
 fixtures/**/reports/
 fixtures/**/exports/

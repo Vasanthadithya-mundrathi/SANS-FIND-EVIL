@@ -103,4 +103,47 @@ and the generated report includes:
 
 ## Current Status
 
-As of the current implementation, ProofSIFT has not downloaded or processed the SANS data locally. The repo is ready for the first real-data pass once the Standard Forensic Case files are downloaded or mounted.
+ProofSIFT has completed a first official-data smoke test against the sub-1GB SRL-2018 memory target:
+
+- Source folder: `HACKATHON-2026/Compromised APT Attack Scenarios/SRL-2018-Compromised Enterprise Network/SRL-2018`
+- Target: `base-file-memory.7z`
+- Downloaded size: `318,241,288` bytes
+- Archive SHA-256: `6a1df2332cb8157e3634f5fbee900afeefb5ad44044877e93ca0745e7e7920cf`
+- Extracted image: `base-file-memory.img`, `2,147,483,648` bytes
+- Extracted image MD5: `3313cd1d72e27c6ee891eec5953ec616`
+- Extracted image SHA-256: `4c192e5dc751350777be5ca3dec8bd264baaba73e08e98d759825983b5ce22fd`
+
+Commands run:
+
+```bash
+uv run --with volatility3 vol -q -f cases/sans-srl2018-memory/evidence/extracted/base-file-memory.img -r csv windows.info.Info
+uv run --with volatility3 vol -q -f cases/sans-srl2018-memory/evidence/extracted/base-file-memory.img -r csv windows.psscan.PsScan
+uv run --with volatility3 vol -q -f cases/sans-srl2018-memory/evidence/extracted/base-file-memory.img -r csv windows.netscan.NetScan
+uv run proofsift run cases/sans-srl2018-memory
+uv run proofsift audit verify --case cases/sans-srl2018-memory
+uv run proofsift benchmark --case cases/sans-srl2018-memory
+uv run --with pytest pytest
+```
+
+Observed result:
+
+- `windows.info.Info`: identified a 64-bit Windows memory image with system time `2018-09-06 19:28:44+00:00`.
+- `windows.psscan.PsScan`: produced `101` process rows after header rows, including `subject_srv.ex` at PID `6160`.
+- `windows.netscan.NetScan`: produced network rows tying PID `6160` / `subject_srv.ex` to `172.16.5.25:5682`, `172.16.5.50:44262`, and listener `3262`.
+- `proofsift run`: `Confirmed: 2`, `Rejected: 3`
+- `proofsift audit verify`: hash chain valid and evidence hashes unchanged.
+- `proofsift benchmark`: `Confirmed findings: 2`, `Rejected unsupported claims: 3`, `Unsupported claims blocked: 3`.
+- `pytest`: 10 passing tests.
+
+Confirmed real-data findings:
+
+- `finding-execution-001`: `subject_srv.ex` executed on the host, confirmed by `volatility_processes.csv:row:7:pid:6160`.
+- `finding-process-001`: `subject_srv.ex` is a suspicious process candidate, confirmed by process evidence plus `volatility_network` corroboration at exact row locators.
+
+Rejected real-data findings:
+
+- Persistence remains rejected because no Registry, service, scheduled-task, startup, or WMI persistence artifact was supplied.
+- YARA/malware impact remains rejected because no YARA match artifact was supplied.
+- The initial weak HKCU Run-key persistence claim remains rejected.
+
+This is now a useful judge-facing result: ProofSIFT ingests official SANS data under the 1 GB download constraint, verifies raw archive and image hashes, runs Volatility 3 locally, normalizes process/network outputs, promotes only evidence-backed claims, and preserves unsupported claims as rejected instead of smoothing them into the narrative.
